@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-espresso: #3a2418;
+  --brand-saddle: #b7773f;
+  --brand-camel: #d4a87c;
+  --brand-sand: #eadfc9;
+
+  --green-forest: #2f4a3b;
+  --green-olive: #6e7f4e;
+  --green-sage: #aebe9e;
+
+  --neutral-cream: #f8f3e9;
+  --neutral-white: #fffdfa;
+  --neutral-line: #e4d9c7;
+  --neutral-ink: #2b211a;
+  --neutral-muted: #6b5e52;
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+}
+
+@layer base {
+  * {
+    @apply border-neutral-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-neutral-cream font-body text-neutral-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display font-semibold tracking-tight text-brand-espresso;
+  }
+
+  ::selection {
+    @apply bg-brand-camel/40 text-brand-espresso;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-green-forest/60 ring-offset-2 ring-offset-neutral-cream;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .surface {
+    @apply rounded-card border border-neutral-line bg-neutral-white;
+  }
+}
