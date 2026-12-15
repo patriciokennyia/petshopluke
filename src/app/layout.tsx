@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   description:
     "Tienda online de alimentos para perros y gatos. Opciones económicas, medias y premium con atención personalizada por WhatsApp en CABA, Vicente López y Olivos.",
   icons: {
-    icon: "/brand/favicon.png",
-    apple: "/brand/apple-touch-icon.png",
+    icon: "/brand/logo-petshop-luke.jpg",
+    apple: "/brand/logo-petshop-luke.jpg",
   },
   alternates: {
     canonical: "/",
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/brand/logo-512.png",
+        url: "/brand/logo-petshop-luke.jpg",
         width: 512,
         height: 512,
         alt: "PetShop Luke",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     title: "PetShop Luke",
     description:
       "Alimentos para perros y gatos con atención personalizada por WhatsApp.",
-    images: ["/brand/logo-512.png"],
+    images: ["/brand/logo-petshop-luke.jpg"],
   },
   robots: {
     index: true,
