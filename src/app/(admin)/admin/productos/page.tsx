@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Package, Plus, Search, Tags } from "lucide-react";
+import { DeleteProductButton } from "@/components/admin/delete-product-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -151,12 +152,15 @@ export default async function AdminProductosPage({
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link
-                        href={`/admin/productos/${product.id}`}
-                        className="font-medium text-green-forest hover:underline"
-                      >
-                        Editar
-                      </Link>
+                      <div className="flex items-center justify-end gap-3">
+                        <Link
+                          href={`/admin/productos/${product.id}`}
+                          className="font-medium text-green-forest hover:underline"
+                        >
+                          Editar
+                        </Link>
+                        <DeleteProductButton id={product.id} name={product.name} />
+                      </div>
                     </td>
                   </tr>
                 ))}

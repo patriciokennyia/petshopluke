@@ -20,7 +20,7 @@ export default async function LoginPage({
         </div>
         <h1 className="pt-2 text-2xl">Acceso del equipo</h1>
         <p className="text-sm text-neutral-muted">
-          Ingresá con tu cuenta de vendedor o administrador.
+          Ingresá con tu cuenta o con los datos de prueba del equipo.
         </p>
       </div>
 

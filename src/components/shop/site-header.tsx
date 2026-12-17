@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { BrandLogo } from "@/components/brand/logo";
 import { CartButton } from "@/components/shop/cart-button";
+import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 
 const NAV_LINKS = [
@@ -27,7 +29,17 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <CartButton />
+        <div className="flex items-center gap-2">
+          <Link
+            href="/login"
+            aria-label="Acceso admin"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Lock className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">Admin</span>
+          </Link>
+          <CartButton />
+        </div>
       </Container>
     </header>
   );

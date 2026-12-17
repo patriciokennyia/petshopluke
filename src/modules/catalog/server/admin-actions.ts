@@ -143,6 +143,25 @@ export async function updateProductAction(formData: FormData) {
   redirect("/admin/productos");
 }
 
+export async function deleteProductAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) fail("/admin/productos", "Producto inválido.");
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) fail("/admin/productos", dbMessage(error));
+  } catch (error) {
+    console.error("deleteProductAction:", error);
+    fail("/admin/productos", "No se pudo eliminar el producto.");
+  }
+
+  revalidatePath("/admin/productos");
+  revalidatePath("/catalogo");
+  redirect("/admin/productos");
+}
+
 const categorySchema = z.object({
   name: z.string().trim().min(2, "El nombre es obligatorio."),
   species: z.enum(["dog", "cat", "general"]),
