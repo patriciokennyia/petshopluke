@@ -11,7 +11,7 @@ interface LogoMarkProps {
 export function LogoMark({ size = 40, className, priority }: LogoMarkProps) {
   return (
     <Image
-      src="/brand/logo-mark-256.png"
+      src="/brand/logo-petshop-luke.jpg"
       alt="PetShop Luke"
       width={size}
       height={size}

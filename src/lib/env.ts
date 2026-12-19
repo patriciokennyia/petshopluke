@@ -10,29 +10,24 @@ import { z } from "zod";
  * No lanzamos en el import para permitir `next build` sin un .env configurado;
  * la validación estricta se hace en el punto de uso (getters/require*).
  */
-const publicEnvSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
-  NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
-  NEXT_PUBLIC_WHATSAPP_NUMBER: z.string().min(1).optional(),
-});
-
-const publicParsed = publicEnvSchema.safeParse({
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-  NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
-});
-
-const publicEnv = publicParsed.success ? publicParsed.data : {};
+function readEnv<T>(raw: string | undefined, schema: z.ZodType<T>): T | undefined {
+  if (!raw || raw.trim() === "") return undefined;
+  const parsed = schema.safeParse(raw.trim());
+  return parsed.success ? parsed.data : undefined;
+}
 
 export const env = {
-  supabaseUrl: publicEnv.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  supabaseAnonKey: publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  whatsappNumber: publicEnv.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
-  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
-  revalidateSecret: process.env.REVALIDATE_SECRET ?? "",
+  supabaseUrl:
+    readEnv(process.env.NEXT_PUBLIC_SUPABASE_URL, z.string().url()) ?? "",
+  supabaseAnonKey:
+    readEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, z.string().min(1)) ?? "",
+  siteUrl:
+    readEnv(process.env.NEXT_PUBLIC_SITE_URL, z.string().url()) ??
+    "http://localhost:3000",
+  whatsappNumber:
+    readEnv(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, z.string().min(1)) ?? "",
+  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "",
+  revalidateSecret: process.env.REVALIDATE_SECRET?.trim() ?? "",
 };
 
 /** True si las variables públicas de Supabase están configuradas. */
