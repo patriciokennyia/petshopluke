@@ -134,3 +134,65 @@ ull OK.
 - **Mañana**: guiar paso a paso creación del Supabase cloud + `db push` + seed + admin, luego commit inicial + deploy en Vercel con env vars.
 - QA E2E final del flujo de compra contra cloud (checkout → total → WhatsApp → seguimiento por número+teléfono).
 - Fase 7: rate limiting/CSP/headers, observabilidad, backups, analítica, contenido real.
+
+## Sesión: commit/push y snapshot Git (2026-12-19)
+
+### 1. Estado Git al retomar tras apagado de PC
+- **Objetivo**: Confirmar si quedaba algo por commitear/pushear y registrarlo antes de apagar la PC.
+- **Cambios/acciones**:
+  - `git status` limpio (sin cambios sin commitear) y `main` alineado con `origin/main`: **no había nada que commitear ni pushear**, el push ya estaba hecho.
+  - Remoto `origin` apunta al repo GitHub `patriciokennyia/petshopluke` (la URL del remote incluye credenciales; no copiarlas en este archivo ni en logs).
+  - Historial actual (4 commits): `fb545b7` inicial (Next.js + Supabase), `1999feb` favicon/OG con logo nuevo, `ebab719` login demo admin + borrado de productos, `509aed1` validación de env vars individuales + logo nuevo en el header.
+- **Verificado**: `git status -sb` → `## main...origin/main`; `git branch -vv` → `main 509aed1 [origin/main]` (sin commits locales adelantados ni retrasados).
+- **Pendiente**: Ninguno en Git. Las notas de sesiones anteriores que decían "repo sin commits" quedaron desactualizadas; este registro es el estado vigente. El contexto conversacional previo se perdió al apagar la PC.
+
+## Sesión: diagnóstico de deploy en Vercel y conexión Supabase (2026-12-19)
+
+### 1. Estado actual de Vercel
+- **Objetivo**: Determinar si se podía subir el proyecto a Vercel y dejarlo conectado a Supabase para poder loguearse.
+- **Verificado**:
+  - Vercel CLI 54.6.1 (Node 24.12.0) instalada, pero `vercel whoami` → `Error: No existing credentials found. Please run vercel login or pass "--token"`.
+  - No existe `.vercel/` ni `vercel.json` en el project root: **no hay proyecto de Vercel linkeado ni deploy alguno**.
+  - No hay variables de entorno `VERCEL_*` en el entorno del sistema.
+- **Conclusión**: No se puede guardar/subir nada en Vercel desde esta sesión; falta login interactivo.
+
+### 2. Estado actual de Supabase
+- **Objetivo**: Confirmar si la app podría hablar con Supabase desde Vercel.
+- **Verificado**:
+  - `.env.local` tiene `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SITE_URL` apuntando a **local** (`127.0.0.1`), no a un proyecto cloud.
+  - `supabase status` falla: Docker Desktop no está corriendo (`open //./pipe/dockerDesktopLinuxEngine: El sistema no puede encontrar el archivo especificado`).
+  - `supabase projects list` terminó en timeout de red (PostHog) sin listar proyectos; no se confirmó proyecto cloud.
+  - `supabase/config.toml`: `project_id = "PetShopLuke"`, `api_url = "http://127.0.0.1"` (config local).
+- **Conclusión**: Hoy no hay Supabase accesible ni local (Docker apagado) ni cloud confirmado. Aunque Vercel existiera, no podría conectarse a `127.0.0.1`.
+
+### 3. Login demo
+- **Verificado**: `src/modules/staff/demo-credentials.ts` define `luke` / `1234` (`luke@petshopluke.local`).
+- **Conclusión**: El login demo requiere un Supabase activo con ese usuario; sin stack local/cloud no se puede loguear.
+
+### 4. Pendiente para la próxima sesión (acordado hacer después)
+- `supabase login` y `vercel login` (abren navegador: requieren acción del usuario).
+- Crear proyecto Supabase cloud, `supabase link --project-ref <REF>`, `supabase db push`, cargar `supabase/seed.sql` y crear admin.
+- Configurar env vars en Vercel (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `REVALIDATE_SECRET`).
+- Importar el repo en Vercel / `vercel deploy`, verificar login demo `luke` / `1234` y QA E2E (checkout → WhatsApp → seguimiento).
+- Actualizar este archivo al finalizar.
+
+## Sesión: link Supabase cloud + deploy Vercel (2026-12-26)
+
+### 1. Supabase cloud (proyecto existente del usuario)
+- **Objetivo**: Linkear y verificar el proyecto cloud `petshopluke` (ref `zoaipkzounxtxnzwyjpx`, región East US North Virginia, org `mqgekrfuptdifdokvvmb`) en la otra cuenta de Supabase a la que accedió el usuario con `supabase login`.
+- **Acciones/verificado**:
+  - `supabase link --project-ref zoaipkzounxtxnzwyjpx --yes` OK (previamente se borró `supabase/.temp` por un error `AlreadyExists` del CLI en Windows).
+  - `supabase db push --dry-run --yes` → "Remote database is up to date" (migraciones ya aplicadas). Seed ya cargado: 2 categorías, 1 marca, 6 productos; bucket `product-images`; admin `admin@petshopluke.local` (`role=admin`).
+  - RLS smoke: anon lee `categories` (2 filas), anon sobre `orders` → `permission denied`.
+  - `.env.local` actualizado con URL/anon/service_role del cloud (archivo gitignored; se conservaron WhatsApp `5491160031459`, `NEXT_PUBLIC_SITE_URL`, `REVALIDATE_SECRET` y `ADMIN_*`).
+  - Usuario demo pre-creado/verificado: `luke@petshopluke.local` / `Luke1234` (`role=admin`, `is_active=true`), login anon OK.
+- **Verificado local**: `npm run typecheck`, `npm run lint` y `npm run build` OK apuntando al cloud.
+
+### 2. Vercel
+- **Acciones**:
+  - Proyecto Vercel `petshopluke` ya existía (`prj_ZtXepAnzyfKw8BkrS2Nx4cpwi7fE`, team `team_WKUL9YWQdoEpFSpiRLkKgHsT`, dominio `petshopluke.vercel.app`, sin repo Git linkeado).
+  - Token provisto por el usuario era **team-scoped**; Vercel CLI 54.6.1 fallaba con `User not found` en `/v2/user`. Se actualizó CLI a `vercel@latest` (69.10.0) y se usó `--scope team_WKUL9YWQdoEpFSpiRLkKgHsT` y la REST API para configurar variables.
+  - `.vercel/project.json` linkeado al proyecto. Las 6 env vars quedaron en `production`, `preview` y `development`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL=https://petshopluke.vercel.app`, `NEXT_PUBLIC_WHATSAPP_NUMBER=5491160031459`, `REVALIDATE_SECRET`.
+  - Deploy a producción: `vercel deploy --prod --yes --scope team_WKUL9YWQdoEpFSpiRLkKgHsT` → **READY**, https://petshopluke.vercel.app.
+- **Verificado**: `/`, `/catalogo`, `/perros`, `/gatos`, `/seguimiento`, `/login` → 200; `/admin/pedidos` → 307 (redirect a login); `/catalogo` renderiza productos desde cloud y sin referencias a `127.0.0.1`.
+- **Pendiente**: QA E2E en la URL pública (login demo `luke`/`1234`, checkout → WhatsApp → seguimiento por número+teléfono) y, si se desea, linkear el repo GitHub para deploys automáticos y Fase 7 (rate limiting/headers/observabilidad).
