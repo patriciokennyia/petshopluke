@@ -46,7 +46,7 @@ export function ProductCard({ product }: { product: ProductRow }) {
           </div>
         )}
         {product.tier ? (
-          <span className="absolute left-3 top-3">
+          <span className="absolute left-2 top-2 sm:left-3 sm:top-3">
             <Badge variant={TIER_VARIANT[product.tier] ?? "default"}>
               {TIER_LABEL[product.tier] ?? product.tier}
             </Badge>
@@ -54,18 +54,18 @@ export function ProductCard({ product }: { product: ProductRow }) {
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-display text-base font-semibold leading-snug text-brand-espresso">
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-4">
+        <h3 className="font-display text-sm font-semibold leading-snug text-brand-espresso sm:text-base">
           <Link href={`/producto/${product.slug}`} className="hover:text-green-forest">
             {product.name}
           </Link>
         </h3>
         {product.presentation ? (
-          <p className="text-xs text-neutral-muted">{product.presentation}</p>
+          <p className="text-[11px] text-neutral-muted sm:text-xs">{product.presentation}</p>
         ) : null}
 
-        <div className="mt-auto flex items-end justify-between pt-3">
-          <span className="font-display text-lg font-bold text-brand-saddle">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-1.5 pt-2 sm:gap-2 sm:pt-3">
+          <span className="font-display text-base font-bold text-brand-saddle sm:text-lg">
             {product.is_price_visible ? formatARS(product.default_price) : "Consultar"}
           </span>
           <Badge variant="outline">

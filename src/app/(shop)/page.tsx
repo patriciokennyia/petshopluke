@@ -31,7 +31,7 @@ const VALUE_PROPS = [
 ];
 
 export default async function HomePage() {
-  const featured = await getFeaturedProducts(6);
+  const featured = await getFeaturedProducts(4);
   const waHref = env.whatsappNumber
     ? whatsappLink(env.whatsappNumber, "Hola PetShop Luke! Quisiera consultar por un producto.")
     : "/contacto";
@@ -39,10 +39,10 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <Container className="grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
-          <div className="space-y-6">
+        <Container className="grid items-center gap-6 py-8 sm:gap-10 sm:py-14 md:grid-cols-2 md:py-20">
+          <div className="space-y-5 sm:space-y-6">
             <Badge variant="olive">Bienestar para perros y gatos</Badge>
-            <h1 className="text-4xl font-bold leading-[1.1] sm:text-5xl">
+            <h1 className="text-3xl font-bold leading-[1.1] sm:text-5xl">
               Alimento y cuidado para tu mascota, con atención de verdad.
             </h1>
             <p className="max-w-md text-base text-neutral-muted">
@@ -65,7 +65,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto aspect-square w-full max-w-sm">
+          <div className="relative mx-auto aspect-square w-full max-w-[200px] sm:max-w-sm">
             <div className="absolute inset-6 rounded-full bg-brand-camel/30 blur-2xl" />
             <div className="relative overflow-hidden rounded-full border-4 border-neutral-white bg-neutral-white shadow-soft">
               <LogoMark size={420} priority className="h-auto w-full" />
@@ -74,27 +74,11 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="border-y border-neutral-line bg-neutral-white/60">
-        <Container className="grid gap-4 py-10 sm:grid-cols-3">
-          {VALUE_PROPS.map((prop) => (
-            <div key={prop.title} className="flex items-start gap-3">
-              <span className="rounded-full bg-green-sage/40 p-2.5 text-green-forest">
-                <prop.icon className="h-5 w-5" aria-hidden />
-              </span>
-              <div>
-                <h3 className="font-display text-sm font-semibold">{prop.title}</h3>
-                <p className="mt-1 text-sm text-neutral-muted">{prop.description}</p>
-              </div>
-            </div>
-          ))}
-        </Container>
-      </section>
-
-      <section className="py-14">
-        <Container className="space-y-8">
+      <section className="py-8 sm:py-14">
+        <Container className="space-y-6 sm:space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-3xl">Destacados</h2>
+              <h2 className="text-2xl sm:text-3xl">Destacados</h2>
               <p className="mt-1 text-sm text-neutral-muted">
                 Una selección para empezar a cuidar a tu mascota.
               </p>
@@ -105,7 +89,7 @@ export default async function HomePage() {
           </div>
 
           {featured.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {featured.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -131,6 +115,22 @@ export default async function HomePage() {
               </a>
             </Card>
           )}
+        </Container>
+      </section>
+
+      <section className="border-y border-neutral-line bg-neutral-white/60">
+        <Container className="grid gap-4 py-10 sm:grid-cols-3">
+          {VALUE_PROPS.map((prop) => (
+            <div key={prop.title} className="flex items-start gap-3">
+              <span className="rounded-full bg-green-sage/40 p-2.5 text-green-forest">
+                <prop.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <h3 className="font-display text-sm font-semibold">{prop.title}</h3>
+                <p className="mt-1 text-sm text-neutral-muted">{prop.description}</p>
+              </div>
+            </div>
+          ))}
         </Container>
       </section>
 
